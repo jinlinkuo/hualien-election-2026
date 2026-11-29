@@ -130,12 +130,13 @@
 
   function townStyle(f) {
     if (!st.town) {
-      return { color: '#ffffff', weight: 2, fillColor: colorFor(E.towns[f.properties.town]), fillOpacity: 0.92 };
+      // fill: true 要明寫：進入某鄉鎮時該鄉鎮被設成 fill:false 當外框，Leaflet 會沿用舊值
+      return { color: '#ffffff', weight: 2, fill: true, fillColor: colorFor(E.towns[f.properties.town]), fillOpacity: 0.92 };
     }
     const isCur = f.properties.town === st.town;
     return isCur
       ? { color: '#2b2a33', weight: 3, fill: false }
-      : { color: '#ffffff', weight: 1.5, fillColor: '#e4e0d8', fillOpacity: 0.6 };
+      : { color: '#ffffff', weight: 1.5, fill: true, fillColor: '#e4e0d8', fillOpacity: 0.6 };
   }
 
   function villStyle(f) {
