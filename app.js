@@ -60,25 +60,43 @@
   const unit = () => (st.town ? '村里' : '鄉鎮市');
 
   // ---------- 候選人卡片 ----------
+  // 卡片與對照表用重新計票的全縣合計；其餘區塊一律是 11/28 原始開票
+  const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + fmtN(Math.abs(n));
   function renderCands() {
-    const r = E.county;
-    $('#cands').innerHTML = ranked(r).map((k, i) => {
+    const o = E.county, R = window.RECOUNT;
+    const valid = Object.values(R.votes).reduce((x, y) => x + y, 0);
+    const order = ranked(R);
+    $('#cands').innerHTML = order.map((k, i) => {
       const c = C[k];
       return `<article class="cand" style="--c:${c.main};--c-soft:${c.soft}">
         ${i === 0 ? '<span class="crown">👑 全縣最高票</span>' : ''}
         <div class="photo"><img src="${c.img}" alt="${c.name}（候選人官方照片）"><span class="no">${c.no}</span></div>
         <div>
           <div><span class="nm">${c.name}</span><span class="party">${c.party}</span></div>
-          <div class="big">${pct(r.share[k], 2)}<small>得票率</small></div>
-          <div class="meta">${fmtN(r.votes[k])} 票 ・ 催票率 ${pct(r.mobil[k], 2)}</div>
+          <div class="big">${fmtN(R.votes[k])}<small>票</small></div>
+          <div class="meta">得票率 ${pct(R.votes[k] / valid, 2)} ・ 較原始開票 ${signed(R.votes[k] - o.votes[k])} 票</div>
         </div>
       </article>`;
     }).join('');
-    const [a, b] = ranked(r);
+
+    const [a, b] = order;
+    const gapNew = R.votes[a] - R.votes[b], gapOld = o.votes[a] - o.votes[b];
     $('#noteMargin').innerHTML =
-      `🔥 <b>${C[a].name}</b> 與 <b>${C[b].name}</b> 只差 <b>${fmtN(r.votes[a] - r.votes[b])} 票</b>（${pct((r.votes[a] - r.votes[b]) / r.valid, 2)}），是一場超級拉鋸戰！全縣投票率 <b>${pct(r.turnout, 2)}</b>（${fmtN(r.cast)} / ${fmtN(r.electors)} 人）。`;
+      `重新計票後第一名不變，<b>${C[a].name}</b> 與 <b>${C[b].name}</b> 的差距從 ${fmtN(gapOld)} 票縮小為 <b>${fmtN(gapNew)} 票</b>（${pct(gapNew / valid, 2)}）。`;
+
+    $('#recountSub').innerHTML =
+      `${R.caseNo}，全縣 ${R.stations} 個投開票所全部重新計票，12 月 4 日開始、12 月 11 日完成。<a href="${R.url}" target="_blank" rel="noopener">法院新聞稿</a>`;
+    const invOld = o.cast - o.valid;
+    const name = (k) => (C[k] ? `<i class="cell-dot" style="background:${C[k].main}"></i>${C[k].no} 號 ${C[k].name}` : '4 號 羅佩秦');
+    const rows = [...order, 'lo'].map((k) => [name(k), o.votes[k], R.votes[k], '']);
+    rows.push(['有效票合計', o.valid, valid, 'sum'], ['無效票', invOld, R.invalid, ''],
+      [`前兩名差距`, gapOld, gapNew, 'gap']);
+    $('#recountTbl').innerHTML = '<thead><tr><th></th><th>11/28 原始開票</th><th>重新計票</th><th>增減</th></tr></thead><tbody>' +
+      rows.map(([n, x, y, cls]) => `<tr class="${cls}"><td>${n}</td><td>${fmtN(x)}</td><td><b>${fmtN(y)}</b></td><td>${signed(y - x)}</td></tr>`).join('') + '</tbody>';
+    $('#recountNote').textContent = '重新計票的有效票合計、得票率與增減由本站依法院公布的票數計算。';
+
     $('#loNote').innerHTML =
-      `※ 第 4 號候選人羅佩秦（台灣工黨）全縣得票 ${fmtN(r.votes.lo)} 票、得票率 ${pct(r.share.lo, 2)}，因得票率過低，未納入地圖著色與圖表比較；各候選人得票率仍以全部有效票為分母計算。`;
+      `※ 第 4 號候選人羅佩秦（台灣工黨）原始開票 ${fmtN(o.votes.lo)} 票（得票率 ${pct(o.share.lo, 2)}），重新計票 ${fmtN(R.votes.lo)} 票。因得票率過低，未納入地圖著色與圖表比較；各候選人得票率仍以全部有效票為分母計算。`;
   }
 
   // ---------- 選單 ----------
@@ -289,7 +307,7 @@
       h = `<h5>${esc(nameOverride || '')}</h5><div class="tsub">${hint || ''}</div>`;
     } else {
       const nm = r.town && r.name !== r.town ? `${r.town} ${r.name}` : r.name;
-      h = `<h5>${esc(nm)}</h5><div class="tsub">投票率 ${pct(r.turnout)} ・ 選舉人 ${fmtN(r.electors)}</div>`;
+      h = `<h5>${esc(nm)}</h5><div class="tsub">投票率 ${pct(r.turnout)} ・ 選舉人 ${fmtN(r.electors)}<br>11/28 原始開票</div>`;
       if (r.tie) h += `<div class="tsub" style="font-weight:700;color:#2b2a33">⚖️ ${tieName(r.tie)}同票平手！</div>`;
       for (const k of ranked(r)) {
         h += `<div class="tr${k === r.winner || (r.tie && r.tie.includes(k)) ? ' lead' : ''}"><i class="dot" style="background:${C[k].main}"></i><span>${C[k].name}</span><span>${pct(r.share[k])}</span><span class="v2">${fmtN(r.votes[k])} 票</span></div>`;
@@ -316,7 +334,7 @@
     const n = areaList();
     const wins = {}; ORDER.forEach((k) => (wins[k] = 0));
     let ties = 0; n.forEach((x) => { if (x.winner) wins[x.winner]++; else ties++; });
-    let h = `<div class="kicker">${st.town ? '鄉鎮市概況' : '全縣概況'}</div><h3>${scopeName()}</h3>
+    let h = `<div class="kicker">${st.town ? '鄉鎮市概況' : '全縣概況'}<span class="tag tag-orig">11/28 原始開票</span></div><h3>${scopeName()}</h3>
       <div class="stats3">
         <div class="stat"><div class="k">投票率</div><div class="v">${pct(r.turnout)}</div></div>
         <div class="stat"><div class="k">投票數</div><div class="v">${fmtN(r.cast)}</div></div>
@@ -345,9 +363,9 @@
     else if (st.sort !== 'default') list.sort((x, y) => y[calc][st.sort] - x[calc][st.sort]);
     const total = scopeRec();
     $('#barTitle').textContent = `${st.town ? st.town + '各村里' : '各鄉鎮市'}${calcName()}比較`;
-    $('#barSub').textContent = calc === 'share'
+    $('#barSub').textContent = '11/28 原始開票。' + (calc === 'share'
       ? '每一條代表一個行政區，三段顏色是三位候選人的得票率；虛線是 50%。'
-      : '條的總長度約等於投票率，斜線空白部分是沒去投票（加上廢票與第 4 位候選人）的比例。';
+      : '條的總長度約等於投票率，斜線空白部分是沒去投票（加上廢票與第 4 位候選人）的比例。');
     $('#barLegend').innerHTML = ORDER.map((k) => `<span><i style="background:${C[k].main}"></i>${C[k].name}</span>`).join('') +
       `<span style="margin-left:auto;font-weight:500">右側數字：投票率</span>`;
 
@@ -412,7 +430,7 @@
   function renderHighlights() {
     const list = areaList();
     const u = unit();
-    $('#hiTitle').textContent = `小發現：${scopeName()}的${u}之最`;
+    $('#hiTitle').textContent = `小發現：${scopeName()}的${u}之最（11/28 原始開票）`;
     const top = (fn) => list.reduce((a, b) => (fn(b) > fn(a) ? b : a));
     const label = (r) => (st.town ? r.name : r.name);
     let h = ORDER.map((k) => {

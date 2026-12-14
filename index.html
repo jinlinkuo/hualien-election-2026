@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 
@@ -18,6 +18,7 @@
     <div class="badge-row">
       <span class="pill">115 年 11 月 28 日投票</span>
       <span class="pill pill-soft">第二十屆花蓮縣長選舉</span>
+      <a class="pill pill-new" href="#recount">12/14 更新：重新計票結果</a>
     </div>
     <h1>花蓮縣長選舉 <span class="hl">互動地圖</span></h1>
     <p class="lede">點地圖、拉選單，看看 13 個鄉鎮市、178 個村里各自投給了誰。</p>
@@ -26,9 +27,24 @@
 
 <main class="wrap">
 
-  <!-- 候選人卡片 -->
+  <!-- 候選人卡片（重新計票） -->
+  <p class="cands-head"><b>全縣得票</b><span class="tag tag-re">重新計票</span><span>花蓮地院 12/14 公布</span></p>
   <section class="cands" id="cands" aria-label="候選人全縣得票"></section>
   <p class="note" id="noteMargin"></p>
+
+  <!-- 重新計票前後對照 -->
+  <section class="card" id="recount">
+    <h2>重新計票前後對照</h2>
+    <p class="sub" id="recountSub"></p>
+    <div class="tablewrap"><table class="retbl" id="recountTbl"></table></div>
+    <p class="sub" id="recountNote"></p>
+  </section>
+
+  <!-- 以下皆為原始開票 -->
+  <div class="origbar">
+    <span class="tag tag-orig">11/28 原始開票</span>
+    <p>以下的地圖、圖表與統計表，都是 11 月 28 日當晚的<b>原始開票</b>資料（344 個投開票所、178 個村里）。法院只公布重新計票的全縣合計，沒有各村里的新票數，所以這裡的數字加總會和上方的重新計票結果略有不同。</p>
+  </div>
 
   <!-- 控制列 -->
   <section class="controls card" aria-label="地圖設定">
@@ -99,7 +115,7 @@
     <div class="sec-head">
       <div>
         <h2 id="tblTitle">統計表</h2>
-        <p class="sub">點欄位標題可以排序。百分比皆以原始票數計算。</p>
+        <p class="sub">11/28 原始開票。點欄位標題可以排序，百分比皆以票數直接計算。</p>
       </div>
     </div>
     <div class="tablewrap"><table id="tbl"></table></div>
@@ -130,8 +146,8 @@
 
   <footer class="foot">
     <p id="loNote"></p>
-    <p>資料來源：中央選舉委員會「115 年花蓮縣縣市長選舉候選人在各投開票所得票數一覽表」（依投開票所資料加總至村里、鄉鎮市）；候選人照片取自各候選人官方網站；行政區界為使用者提供之花蓮縣鄉鎮市界、村里界圖資。</p>
-    <p>開票結果差距極小，正式當選結果以中選會公告為準。「未編定村里」區域無選舉人，以斜線標示。</p>
+    <p>資料來源：重新計票為<a href="https://www.judicial.gov.tw/tw/cp-1888-1667962-d4251-1.html" target="_blank" rel="noopener">臺灣花蓮地方法院 115 年 12 月 14 日新聞稿</a>（全縣合計）；11/28 原始開票為中央選舉委員會「115 年花蓮縣縣市長選舉候選人在各投開票所得票數一覽表」（依投開票所資料加總至村里、鄉鎮市）；候選人照片取自各候選人官方網站；行政區界為使用者提供之花蓮縣鄉鎮市界、村里界圖資。</p>
+    <p>重新計票數字為法院公布的全縣合計；截至 115 年 12 月 14 日，本站尚未見到選舉委員會的重行審定結果或新版投開票所明細，正式結果以選舉委員會公告為準。「未編定村里」區域無選舉人，以斜線標示。</p>
   </footer>
 </main>
 
@@ -139,6 +155,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="data/data.js"></script>
-<script src="app.js?v=2"></script>
+<script src="data/recount.js"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

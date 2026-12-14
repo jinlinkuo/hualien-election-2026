@@ -292,3 +292,28 @@ td.win { font-weight: 900; }
   .backbtn { left: 52px; }
   .legend { position: static; box-shadow: none; border-radius: 0; border-top: 1px solid var(--line); max-width: none; }
 }
+
+/* ---------- 重新計票 / 原始開票標示 ---------- */
+.pill-new { background: var(--sun); color: var(--ink); text-decoration: none; }
+.pill-new:hover { text-decoration: underline; }
+.tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.tag-re { background: var(--sun); color: var(--ink); }
+.tag-orig { background: #e6e0f2; color: #4b3b78; }
+.cands-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 16px 2px 0; font-size: 13.5px; color: var(--ink-2); }
+.cands-head b { font-size: 18px; font-weight: 900; color: var(--ink); }
+.cands-head + .cands { margin-top: 8px; }
+#recount { scroll-margin-top: 12px; }
+#recount .tablewrap { margin: 12px 0 8px; max-width: 720px; }
+.sub a, .foot a { color: #1d6f65; }
+.retbl { font-size: 14px; }
+.retbl thead tr:first-child th { text-align: right; cursor: default; }
+.retbl tr.sum td { border-top: 2px solid var(--line); }
+.retbl tr.gap td { background: #fff8e1; font-weight: 700; }
+.origbar { display: flex; gap: 12px; align-items: flex-start; margin: 28px 0 0; padding: 14px 18px; border-radius: var(--radius); background: #f4f0fa; }
+.origbar p { margin: 0; font-size: 14px; color: var(--ink-2); }
+.side .kicker { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+@media (max-width: 760px) {
+  .origbar { flex-direction: column; gap: 8px; }
+  .retbl { font-size: 13px; }
+  .retbl th, .retbl td { padding: 7px 5px; }
+}
